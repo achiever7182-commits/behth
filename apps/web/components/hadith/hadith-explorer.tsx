@@ -23,6 +23,7 @@ import type {
 } from "@islamic-ai/shared-types";
 import { hadithApi } from "@/lib/api/hadith";
 import { HadithCard } from "@/components/hadith/hadith-card";
+import { SanadPanel } from "@/components/hadith/sanad-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -50,6 +51,7 @@ export function HadithExplorer() {
   const [showArabic, setShowArabic] = useState(true);
   const [showTranslation, setShowTranslation] = useState(true);
   const [arabicFontSize, setArabicFontSize] = useState(24);
+  const [selectedSanadId, setSelectedSanadId] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(false);
 
   // Section browse state
@@ -604,15 +606,37 @@ export function HadithExplorer() {
             </Card>
           ) : (
             <div className="space-y-4">
-              {hadiths.map((h) => (
-                <HadithCard
-                  key={h.id}
-                  hadith={h}
-                  showArabic={showArabic}
-                  showTranslation={showTranslation}
-                  arabicFontSize={arabicFontSize}
-                />
-              ))}
+              {hadiths.map((h) => {
+                const sanadOpen = selectedSanadId === h.id;
+                return (
+                  <div
+                    key={h.id}
+                    className={
+                      sanadOpen
+                        ? "grid gap-4 xl:grid-cols-12 items-start"
+                        : undefined
+                    }
+                  >
+                    <div className={sanadOpen ? "xl:col-span-7" : undefined}>
+                      <HadithCard
+                        hadith={h}
+                        showArabic={showArabic}
+                        showTranslation={showTranslation}
+                        arabicFontSize={arabicFontSize}
+                        isSanadOpen={sanadOpen}
+                        onToggleSanad={() =>
+                          setSelectedSanadId((prev) => (prev === h.id ? null : h.id))
+                        }
+                      />
+                    </div>
+                    {sanadOpen && (
+                      <div className="xl:col-span-5 xl:sticky xl:top-20">
+                        <SanadPanel hadith={h} onClose={() => setSelectedSanadId(null)} />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
         </section>

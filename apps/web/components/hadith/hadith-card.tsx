@@ -6,6 +6,7 @@ import {
   Check,
   Copy,
   Info,
+  Link2,
   Scale,
   ShieldAlert,
   Sparkles,
@@ -20,6 +21,8 @@ interface HadithCardProps {
   showArabic: boolean;
   showTranslation: boolean;
   arabicFontSize: number;
+  isSanadOpen?: boolean;
+  onToggleSanad?: () => void;
 }
 
 export function HadithCard({
@@ -27,6 +30,8 @@ export function HadithCard({
   showArabic,
   showTranslation,
   arabicFontSize,
+  isSanadOpen = false,
+  onToggleSanad,
 }: HadithCardProps) {
   const [copied, setCopied] = useState(false);
   const [showMetadata, setShowMetadata] = useState(false);
@@ -59,7 +64,11 @@ export function HadithCard({
   };
 
   return (
-    <Card className="border-border/80 bg-card p-5 shadow-editorial transition-colors dark:shadow-editorial-dark sm:p-6">
+    <Card
+      className={`border-border/80 bg-card p-5 shadow-editorial transition-colors dark:shadow-editorial-dark sm:p-6 ${
+        isSanadOpen ? "border-gold/60 ring-1 ring-gold/35" : ""
+      }`}
+    >
       {/* Header: Collection, Chapter, Reference */}
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/60 pb-4">
         <div className="space-y-1.5">
@@ -86,7 +95,19 @@ export function HadithCard({
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {onToggleSanad && (
+            <Button
+              variant={isSanadOpen ? "default" : "outline"}
+              size="sm"
+              onClick={onToggleSanad}
+              aria-pressed={isSanadOpen}
+              title="Show Sanad / chain of transmission beside this Hadith"
+            >
+              <Link2 className="me-1.5 h-3.5 w-3.5" />
+              <span className="text-xs">Sanad</span>
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="sm"
