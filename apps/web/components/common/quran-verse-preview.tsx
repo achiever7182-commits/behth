@@ -3,7 +3,6 @@
 import React from "react";
 import { BookOpen } from "lucide-react";
 import { useApp } from "@/components/providers/app-providers";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
 export function QuranVersePreview() {
@@ -18,7 +17,6 @@ export function QuranVersePreview() {
             <BookOpen className="h-4 w-4" aria-hidden="true" />
             <span>{dict.sections.dailyVerseHeading}</span>
           </div>
-          <Badge variant="neutral">{dict.sections.upcomingBadge}</Badge>
         </div>
 
         <div className="rounded-xl border border-dashed border-gold/40 bg-background/70 px-5 py-7 text-center">

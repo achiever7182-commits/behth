@@ -95,17 +95,6 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
           })}
         </ul>
       </nav>
-
-      <div className="border-t border-border/80 p-4">
-        <div className="rounded-xl border border-gold/25 bg-gold/5 p-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-brand dark:text-gold">
-            {dict.brand.edition}
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            {dict.footer.integrityTitle}
-          </p>
-        </div>
-      </div>
     </div>
   );
 

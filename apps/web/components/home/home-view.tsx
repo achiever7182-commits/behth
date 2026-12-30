@@ -208,7 +208,6 @@ export function HomeView({ apiConnected, apiVersion }: HomeViewProps) {
               title={mod.title}
               description={mod.description}
               icon={mod.icon}
-              badgeLabel={dict.sections.upcomingBadge}
               actionLabel={dict.sections.viewModule}
             />
           ))}

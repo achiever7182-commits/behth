@@ -9,7 +9,7 @@ interface FeatureCardProps {
   title: string;
   description: string;
   icon: React.ReactNode;
-  badgeLabel: string;
+  badgeLabel?: string;
   actionLabel: string;
 }
 
@@ -28,7 +28,7 @@ export function FeatureCard({
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-brand/10 text-emerald-brand ring-1 ring-emerald-brand/15 transition-colors group-hover:bg-emerald-brand group-hover:text-gold dark:bg-gold/10 dark:text-gold dark:ring-gold/25">
             {icon}
           </div>
-          <Badge variant="gold">{badgeLabel}</Badge>
+          {badgeLabel && <Badge variant="gold">{badgeLabel}</Badge>}
         </div>
 
         <h3 className="mt-5 text-base font-semibold tracking-tight text-foreground">{title}</h3>
