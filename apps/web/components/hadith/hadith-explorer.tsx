@@ -22,6 +22,7 @@ import type {
   HadithSection,
 } from "@islamic-ai/shared-types";
 import { hadithApi } from "@/lib/api/hadith";
+import type { SanadCheckReport } from "@/lib/hadith/sanad-checker";
 import { HadithCard } from "@/components/hadith/hadith-card";
 import { SanadPanel } from "@/components/hadith/sanad-panel";
 import { Badge } from "@/components/ui/badge";
@@ -52,6 +53,7 @@ export function HadithExplorer() {
   const [showTranslation, setShowTranslation] = useState(true);
   const [arabicFontSize, setArabicFontSize] = useState(24);
   const [selectedSanadId, setSelectedSanadId] = useState<string | null>(null);
+  const [sanadReports, setSanadReports] = useState<Record<string, SanadCheckReport>>({});
   const [showSettings, setShowSettings] = useState(false);
 
   // Section browse state
@@ -624,6 +626,7 @@ export function HadithExplorer() {
                         showTranslation={showTranslation}
                         arabicFontSize={arabicFontSize}
                         isSanadOpen={sanadOpen}
+                        sanadReport={sanadReports[h.id] ?? null}
                         onToggleSanad={() =>
                           setSelectedSanadId((prev) => (prev === h.id ? null : h.id))
                         }
@@ -631,7 +634,14 @@ export function HadithExplorer() {
                     </div>
                     {sanadOpen && (
                       <div className="xl:col-span-5 xl:sticky xl:top-20">
-                        <SanadPanel hadith={h} onClose={() => setSelectedSanadId(null)} />
+                        <SanadPanel
+                          hadith={h}
+                          report={sanadReports[h.id] ?? null}
+                          onReportReady={(rep) =>
+                            setSanadReports((prev) => ({ ...prev, [h.id]: rep }))
+                          }
+                          onClose={() => setSelectedSanadId(null)}
+                        />
                       </div>
                     )}
                   </div>

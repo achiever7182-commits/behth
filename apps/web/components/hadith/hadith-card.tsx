@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { HadithItem } from "@islamic-ai/shared-types";
+import type { SanadCheckReport } from "@/lib/hadith/sanad-checker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -22,6 +23,7 @@ interface HadithCardProps {
   showTranslation: boolean;
   arabicFontSize: number;
   isSanadOpen?: boolean;
+  sanadReport?: SanadCheckReport | null;
   onToggleSanad?: () => void;
 }
 
@@ -31,6 +33,7 @@ export function HadithCard({
   showTranslation,
   arabicFontSize,
   isSanadOpen = false,
+  sanadReport,
   onToggleSanad,
 }: HadithCardProps) {
   const [copied, setCopied] = useState(false);
@@ -69,6 +72,43 @@ export function HadithCard({
         isSanadOpen ? "border-gold/60 ring-1 ring-gold/35" : ""
       }`}
     >
+      {/* Authentication Status FIRST (Most Prominent) */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-brand/25 bg-emerald-brand/5 px-3.5 py-2.5 dark:border-gold/30 dark:bg-gold/5">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <Scale className="h-3.5 w-3.5 shrink-0 text-emerald-brand dark:text-gold" />
+          {hadith.scholarlyGrades.length > 0 ? (
+            <>
+              <span className="font-semibold text-foreground">Authentication:</span>
+              {hadith.scholarlyGrades.map((g, idx) => (
+                <Badge key={`${g.scholarName}-${idx}`} variant="success">
+                  {g.grade} · {g.scholarName}
+                </Badge>
+              ))}
+            </>
+          ) : sanadReport?.primaryGradeBadge ? (
+            <>
+              <span className="font-semibold text-foreground">Sanad Check:</span>
+              <Badge variant="success">{sanadReport.primaryGradeBadge}</Badge>
+            </>
+          ) : (
+            <>
+              <span className="font-semibold text-foreground">Authentication:</span>
+              <Badge variant="neutral">Not graded in source</Badge>
+            </>
+          )}
+        </div>
+
+        {onToggleSanad && !sanadReport && hadith.scholarlyGrades.length === 0 && (
+          <button
+            type="button"
+            onClick={onToggleSanad}
+            className="text-[11px] font-semibold text-emerald-brand hover:underline dark:text-gold"
+          >
+            Check Sanad →
+          </button>
+        )}
+      </div>
+
       {/* Header: Collection, Chapter, Reference */}
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/60 pb-4">
         <div className="space-y-1.5">

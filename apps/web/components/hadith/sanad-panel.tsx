@@ -1,20 +1,63 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, Info, Scale, ShieldCheck, X } from "lucide-react";
+import {
+  ArrowDown,
+  CheckCircle2,
+  Info,
+  Loader2,
+  Scale,
+  Search,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import type { HadithItem } from "@islamic-ai/shared-types";
 import { extractSanad } from "@/lib/hadith/sanad";
+import { runSanadCheck, type SanadCheckReport } from "@/lib/hadith/sanad-checker";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 interface SanadPanelProps {
   hadith: HadithItem;
+  report?: SanadCheckReport | null;
+  onReportReady?: (report: SanadCheckReport) => void;
   onClose: () => void;
 }
 
-export function SanadPanel({ hadith, onClose }: SanadPanelProps) {
+export function SanadPanel({ hadith, report, onReportReady, onClose }: SanadPanelProps) {
   const parsed = useMemo(() => extractSanad(hadith.arabicText), [hadith.arabicText]);
+  const [checking, setChecking] = useState(false);
+  const [progress, setProgress] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleCheckSanad = async () => {
+    if (!hadith.arabicText) {
+      setError("Arabic text is unavailable for this Hadith.");
+      return;
+    }
+    setError(null);
+    setChecking(true);
+    setProgress("Starting scan...");
+    try {
+      const result = await runSanadCheck({
+        arabicText: hadith.arabicText,
+        excludeCollectionId: hadith.collectionId,
+        excludeHadithNumber: hadith.hadithNumber,
+        maxMatches: 5,
+        onProgress: (name, completed, total) => {
+          setProgress(`${name} (${completed}/${total})`);
+        },
+      });
+      onReportReady?.(result);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Sanad check failed.");
+    } finally {
+      setChecking(false);
+      setProgress(null);
+    }
+  };
 
   return (
     <Card className="flex h-full flex-col border-gold/40 bg-card p-5 shadow-editorial dark:shadow-editorial-dark">
@@ -44,6 +87,72 @@ export function SanadPanel({ hadith, onClose }: SanadPanelProps) {
         >
           <X className="h-4 w-4" />
         </button>
+      </div>
+
+      {/* Prominent Sanad Checker Action */}
+      <div className="mt-4 space-y-2.5">
+        <Button
+          type="button"
+          size="sm"
+          onClick={() => void handleCheckSanad()}
+          disabled={checking || !hadith.arabicText}
+          className="w-full"
+        >
+          {checking ? (
+            <>
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <span>Checking {progress ?? "..."}</span>
+            </>
+          ) : (
+            <>
+              <Search className="h-3.5 w-3.5" />
+              <span>{report ? "Re-check Sanad Across 6 Books" : "Sanad Checker (Verify Existence)"}</span>
+            </>
+          )}
+        </Button>
+
+        {error && (
+          <p className="rounded-lg border border-red-300/50 bg-red-500/10 p-2 text-[11px] text-red-700 dark:text-red-300">
+            {error}
+          </p>
+        )}
+
+        {report && (
+          <div className="space-y-2 rounded-xl border border-emerald-brand/30 bg-emerald-brand/5 p-3 dark:border-gold/30 dark:bg-gold/5">
+            <div className="flex items-start gap-2 text-xs font-semibold text-emerald-brand dark:text-gold">
+              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>{report.summaryLabel}</span>
+            </div>
+            <p className="text-[10px] text-muted-foreground">
+              Scanned {report.totalHadithsScanned.toLocaleString()} Hadiths across{" "}
+              {report.checkedCollections} canonical collections.
+            </p>
+            {report.matches.length > 0 && (
+              <ul className="space-y-1.5 pt-1">
+                {report.matches.slice(0, 3).map((m) => (
+                  <li
+                    key={`${m.collectionId}-${m.hadithNumber}`}
+                    className="rounded-lg border border-border/60 bg-background/80 p-2 text-[11px]"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-foreground">
+                        {m.collectionName} #{m.hadithNumber}
+                      </span>
+                      <Badge variant={m.isSahihCollection ? "success" : "neutral"} className="text-[9px]">
+                        {m.combinedScore}% match
+                      </Badge>
+                    </div>
+                    {m.scholarlyGrades[0] && (
+                      <p className="mt-1 text-[10px] text-emerald-brand dark:text-gold">
+                        {m.scholarlyGrades[0].scholarName}: {m.scholarlyGrades[0].grade}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Extracted Chain Timeline */}
@@ -88,7 +197,7 @@ export function SanadPanel({ hadith, onClose }: SanadPanelProps) {
           </div>
         )}
 
-        {/* Scholarly Grade Summary */}
+        {/* Source Grade Summary */}
         {hadith.scholarlyGrades.length > 0 && (
           <div className="rounded-xl border border-emerald-brand/25 bg-emerald-brand/5 p-3 dark:border-gold/25 dark:bg-gold/5">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-brand dark:text-gold">
@@ -112,21 +221,21 @@ export function SanadPanel({ hadith, onClose }: SanadPanelProps) {
         )}
       </div>
 
-      {/* Transparency Notice & Checker Link */}
+      {/* Transparency Notice & Full Lab Link */}
       <div className="mt-4 space-y-2.5 border-t border-border/60 pt-3">
         <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
           <span>
-            Automated textual segmentation of the source Arabic chain for reading clarity. Not a
-            verified Jarh wa Ta&apos;dil authentication.
+            Automated cross-collection match &amp; textual segmentation. Not a formal Jarh wa
+            Ta&apos;dil authentication verdict.
           </span>
         </p>
         <Link
-          href="/hadith-checker"
+          href={`/hadith-checker?collection=${encodeURIComponent(hadith.collectionId)}&hadith=${hadith.hadithNumber}`}
           className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-gold/35 bg-gold/10 text-[11px] font-semibold text-emerald-brand hover:bg-gold/20 dark:text-gold"
         >
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Open Hadith Authentication Lab</span>
+          <span>Open in Authentication Lab</span>
         </Link>
       </div>
     </Card>
