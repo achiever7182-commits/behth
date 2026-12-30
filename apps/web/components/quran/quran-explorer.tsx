@@ -8,6 +8,7 @@ import {
   BookmarkCheck,
   Check,
   Copy,
+  Globe,
   Languages,
   Loader2,
   Play,
@@ -30,6 +31,11 @@ import {
   type TranslationEdition,
   type VerseItem,
 } from "@/lib/api/quran";
+import {
+  fetchCdnChapterVerses,
+  fetchCdnEditions,
+  type CdnQuranEdition,
+} from "@/lib/api/quran-cdn";
 import { useApp } from "@/components/providers/app-providers";
 import { AudioPlayerBar } from "@/components/quran/audio-player-bar";
 import { Badge } from "@/components/ui/badge";
@@ -89,6 +95,17 @@ export function QuranExplorer() {
   // Audio player state
   const [activeAudioVerseKey, setActiveAudioVerseKey] = useState<string | null>(null);
   const [continuousAudio, setContinuousAudio] = useState(true);
+
+  // Global CDN editions (fawazahmed0/quran-api — 90+ languages, 400+ translations)
+  const [showGlobalEditions, setShowGlobalEditions] = useState(false);
+  const [cdnEditions, setCdnEditions] = useState<CdnQuranEdition[]>([]);
+  const [cdnEditionsLoading, setCdnEditionsLoading] = useState(false);
+  const [cdnEditionsError, setCdnEditionsError] = useState<string | null>(null);
+  const [cdnLanguageFilter, setCdnLanguageFilter] = useState("All");
+  const [cdnSearchQuery, setCdnSearchQuery] = useState("");
+  const [activeCdnEditions, setActiveCdnEditions] = useState<CdnQuranEdition[]>([]);
+  const [cdnVerseMaps, setCdnVerseMaps] = useState<Record<string, Map<number, string>>>({});
+  const [cdnChapterLoading, setCdnChapterLoading] = useState(false);
 
   // Load initial catalog + user data
   useEffect(() => {
@@ -194,6 +211,86 @@ export function QuranExplorer() {
   const toggleTranslation = (key: string) => {
     setSelectedTranslations((prev) =>
       prev.includes(key) ? (prev.length > 1 ? prev.filter((k) => k !== key) : prev) : [...prev, key],
+    );
+  };
+
+  // Lazy-load 90+ language catalog when panel opens
+  useEffect(() => {
+    if (!showGlobalEditions || cdnEditions.length > 0 || cdnEditionsLoading) return;
+    let mounted = true;
+    setCdnEditionsLoading(true);
+    setCdnEditionsError(null);
+    fetchCdnEditions()
+      .then((list) => {
+        if (!mounted) return;
+        setCdnEditions(list);
+        setCdnEditionsLoading(false);
+      })
+      .catch((err: unknown) => {
+        if (!mounted) return;
+        setCdnEditionsError(
+          err instanceof Error ? err.message : "Could not load global editions from CDN.",
+        );
+        setCdnEditionsLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [showGlobalEditions, cdnEditions.length, cdnEditionsLoading]);
+
+  // Fetch chapter text for any active fawazahmed0/quran-api editions
+  useEffect(() => {
+    if (activeCdnEditions.length === 0) return;
+    let mounted = true;
+    setCdnChapterLoading(true);
+    Promise.all(
+      activeCdnEditions.map(async (ed) => {
+        const versesMap = await fetchCdnChapterVerses(ed.name, selectedSurah);
+        return [ed.name, versesMap] as const;
+      }),
+    )
+      .then((entries) => {
+        if (!mounted) return;
+        const next: Record<string, Map<number, string>> = {};
+        for (const [name, map] of entries) {
+          next[name] = map;
+        }
+        setCdnVerseMaps(next);
+        setCdnChapterLoading(false);
+      })
+      .catch(() => {
+        if (!mounted) return;
+        setCdnChapterLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [activeCdnEditions, selectedSurah]);
+
+  const cdnLanguages = useMemo(() => {
+    const langs = Array.from(new Set(cdnEditions.map((e) => e.language))).sort();
+    return ["All", ...langs];
+  }, [cdnEditions]);
+
+  const filteredCdnEditions = useMemo(() => {
+    const q = cdnSearchQuery.trim().toLowerCase();
+    return cdnEditions
+      .filter((e) => cdnLanguageFilter === "All" || e.language === cdnLanguageFilter)
+      .filter(
+        (e) =>
+          !q ||
+          e.language.toLowerCase().includes(q) ||
+          (e.author || "").toLowerCase().includes(q) ||
+          e.name.toLowerCase().includes(q),
+      )
+      .slice(0, 60);
+  }, [cdnEditions, cdnLanguageFilter, cdnSearchQuery]);
+
+  const toggleCdnEdition = (edition: CdnQuranEdition) => {
+    setActiveCdnEditions((prev) =>
+      prev.some((e) => e.name === edition.name)
+        ? prev.filter((e) => e.name !== edition.name)
+        : [...prev, edition],
     );
   };
 
@@ -529,9 +626,29 @@ export function QuranExplorer() {
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   type="button"
+                  variant={showGlobalEditions ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => {
+                    setShowGlobalEditions((v) => !v);
+                    setShowSettings(false);
+                  }}
+                >
+                  <Globe className="h-3.5 w-3.5" />
+                  <span>90+ Languages</span>
+                  {activeCdnEditions.length > 0 && (
+                    <Badge variant="gold" className="ms-1 px-1.5 py-0 text-[10px]">
+                      {activeCdnEditions.length}
+                    </Badge>
+                  )}
+                </Button>
+                <Button
+                  type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => setShowSettings((v) => !v)}
+                  onClick={() => {
+                    setShowSettings((v) => !v);
+                    setShowGlobalEditions(false);
+                  }}
                 >
                   <SlidersHorizontal className="h-3.5 w-3.5" />
                   <span>Reading Settings</span>
@@ -548,6 +665,131 @@ export function QuranExplorer() {
                 </Button>
               </div>
             </div>
+
+            {/* Expandable 90+ Languages Global Edition Browser (fawazahmed0/quran-api) */}
+            {showGlobalEditions && (
+              <div className="relative mt-5 space-y-4 border-t border-border pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                      <Globe className="h-3.5 w-3.5 text-gold" />
+                      Global Translations (400+ Editions · 90+ Languages)
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">
+                      Powered by{" "}
+                      <a
+                        href="https://github.com/fawazahmed0/quran-api"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline hover:text-foreground"
+                      >
+                        fawazahmed0/quran-api
+                      </a>{" "}
+                      (The Unlicense · jsDelivr CDN). Loaded alongside your verified Uthmani text.
+                    </p>
+                  </div>
+                  {cdnChapterLoading && (
+                    <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                      <Loader2 className="h-3 w-3 animate-spin text-gold" /> Loading Surah...
+                    </span>
+                  )}
+                </div>
+
+                {activeCdnEditions.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground me-1">
+                      Active:
+                    </span>
+                    {activeCdnEditions.map((ed) => (
+                      <button
+                        key={ed.name}
+                        type="button"
+                        onClick={() => toggleCdnEdition(ed)}
+                        className="inline-flex items-center gap-1 rounded-full border border-gold/50 bg-gold/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-brand dark:text-gold"
+                      >
+                        <span>
+                          {ed.language}: {ed.author || ed.name}
+                        </span>
+                        <X className="h-3 w-3" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {cdnEditionsLoading ? (
+                  <div className="flex items-center justify-center gap-2 py-6 text-xs text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin text-gold" />
+                    <span>Fetching 400+ editions from jsDelivr CDN...</span>
+                  </div>
+                ) : cdnEditionsError ? (
+                  <p className="rounded-xl border border-red-300/50 bg-red-500/10 p-3 text-xs text-red-700 dark:text-red-300">
+                    {cdnEditionsError}
+                  </p>
+                ) : (
+                  <>
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      <select
+                        value={cdnLanguageFilter}
+                        onChange={(e) => setCdnLanguageFilter(e.target.value)}
+                        aria-label="Filter global edition language"
+                        className="h-9 rounded-lg border border-input bg-card px-2.5 text-xs text-foreground sm:w-48"
+                      >
+                        {cdnLanguages.map((lang) => (
+                          <option key={lang} value={lang}>
+                            {lang}
+                          </option>
+                        ))}
+                      </select>
+                      <Input
+                        value={cdnSearchQuery}
+                        onChange={(e) => setCdnSearchQuery(e.target.value)}
+                        placeholder="Filter by language, translator, or edition key..."
+                        className="h-9 flex-1 text-xs"
+                      />
+                    </div>
+
+                    <div className="grid max-h-56 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3 pe-1">
+                      {filteredCdnEditions.map((ed) => {
+                        const active = activeCdnEditions.some((item) => item.name === ed.name);
+                        return (
+                          <button
+                            key={ed.name}
+                            type="button"
+                            onClick={() => toggleCdnEdition(ed)}
+                            className={cn(
+                              "flex flex-col rounded-xl border p-2.5 text-start transition-colors",
+                              active
+                                ? "border-gold bg-emerald-brand text-ivory dark:bg-gold/15 dark:text-gold"
+                                : "border-border bg-background/70 text-foreground hover:border-gold/50",
+                            )}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="truncate text-xs font-semibold">
+                                {ed.author || ed.name}
+                              </span>
+                              <Badge
+                                variant={active ? "gold" : "neutral"}
+                                className="px-1.5 py-0 text-[9px]"
+                              >
+                                {ed.direction.toUpperCase()}
+                              </Badge>
+                            </div>
+                            <span
+                              className={cn(
+                                "mt-0.5 truncate text-[10px]",
+                                active ? "text-ivory/75 dark:text-gold/80" : "text-muted-foreground",
+                              )}
+                            >
+                              {ed.language} · {ed.name}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
 
             {/* Expandable Reading & Translation Settings */}
             {showSettings && (
@@ -807,54 +1049,90 @@ export function QuranExplorer() {
                       {v.arabic_text}
                     </p>
 
-                    {/* Separate Translations */}
-                    {readingMode === "ayah_translation" && v.translations.length > 0 && (
-                      <div
-                        className={cn(
-                          "mt-5 border-t border-border/50 pt-4",
-                          compareSideBySide && v.translations.length > 1
-                            ? "grid gap-4 md:grid-cols-2"
-                            : "space-y-3",
-                        )}
-                      >
-                        {v.translations.map((tr) => (
-                          <div
-                            key={tr.external_key}
-                            className="rounded-xl bg-muted/35 p-3.5"
-                          >
-                            <p
-                              dir={tr.direction}
-                              className={cn(
-                                "text-sm leading-relaxed text-foreground/90",
-                                tr.language_code === "ur" && "font-locale-ur text-base",
-                                tr.language_code === "hi" && "font-locale-hi",
-                              )}
+                    {/* Separate Translations (Local DB + Global fawazahmed0/quran-api CDN) */}
+                    {readingMode === "ayah_translation" &&
+                      (v.translations.length > 0 || activeCdnEditions.length > 0) && (
+                        <div
+                          className={cn(
+                            "mt-5 border-t border-border/50 pt-4",
+                            compareSideBySide &&
+                              v.translations.length + activeCdnEditions.length > 1
+                              ? "grid gap-4 md:grid-cols-2"
+                              : "space-y-3",
+                          )}
+                        >
+                          {v.translations.map((tr) => (
+                            <div
+                              key={tr.external_key}
+                              className="rounded-xl bg-muted/35 p-3.5"
                             >
-                              {tr.translated_text}
-                            </p>
-                            <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
-                              <span>
-                                {tr.translator_name} ({tr.language_code.toUpperCase()})
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  void handleCopy(
-                                    `${tr.external_key}-${v.verse_key}`,
-                                    tr.translated_text,
-                                  )
-                                }
-                                className="hover:text-foreground"
+                              <p
+                                dir={tr.direction}
+                                className={cn(
+                                  "text-sm leading-relaxed text-foreground/90",
+                                  tr.language_code === "ur" && "font-locale-ur text-base",
+                                  tr.language_code === "hi" && "font-locale-hi",
+                                )}
                               >
-                                {copiedKey === `${tr.external_key}-${v.verse_key}`
-                                  ? "Copied"
-                                  : "Copy"}
-                              </button>
+                                {tr.translated_text}
+                              </p>
+                              <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
+                                <span>
+                                  {tr.translator_name} ({tr.language_code.toUpperCase()})
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void handleCopy(
+                                      `${tr.external_key}-${v.verse_key}`,
+                                      tr.translated_text,
+                                    )
+                                  }
+                                  className="hover:text-foreground"
+                                >
+                                  {copiedKey === `${tr.external_key}-${v.verse_key}`
+                                    ? "Copied"
+                                    : "Copy"}
+                                </button>
+                              </div>
                             </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                          ))}
+
+                          {activeCdnEditions.map((ed) => {
+                            const text = cdnVerseMaps[ed.name]?.get(v.ayah_number);
+                            if (!text) return null;
+                            return (
+                              <div
+                                key={`cdn-${ed.name}`}
+                                className="rounded-xl border border-gold/25 bg-gold/5 p-3.5"
+                              >
+                                <p
+                                  dir={ed.direction}
+                                  className="text-sm leading-relaxed text-foreground/90"
+                                >
+                                  {text}
+                                </p>
+                                <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
+                                  <span>
+                                    {ed.author || ed.name} ({ed.language}) · quran-api
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void handleCopy(`cdn-${ed.name}-${v.verse_key}`, text)
+                                    }
+                                    className="hover:text-foreground"
+                                  >
+                                    {copiedKey === `cdn-${ed.name}-${v.verse_key}`
+                                      ? "Copied"
+                                      : "Copy"}
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
                   </Card>
                 );
               })}
