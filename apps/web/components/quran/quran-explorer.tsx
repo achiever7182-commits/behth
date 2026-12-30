@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  BookMarked,
   BookOpen,
   Bookmark,
   BookmarkCheck,
@@ -1031,6 +1032,14 @@ export function QuranExplorer() {
                         >
                           Mark read
                         </button>
+                        <Link
+                          href={`/tafseer?surah=${v.surah_number}&ayah=${v.ayah_number}`}
+                          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                          title="Read Tafseer for this Ayah"
+                        >
+                          <BookMarked className="h-3 w-3" />
+                          <span>Tafseer</span>
+                        </Link>
                         <Link
                           href={`/ai-research?verseKey=${encodeURIComponent(v.verse_key)}&verseId=${encodeURIComponent(v.id)}`}
                           className="inline-flex items-center gap-1 rounded-lg border border-gold/30 bg-gold/10 px-2 py-1 text-[10px] font-semibold text-emerald-brand hover:bg-gold/20 dark:text-gold"
