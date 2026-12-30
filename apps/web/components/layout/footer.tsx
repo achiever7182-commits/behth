@@ -11,6 +11,7 @@ export function Footer() {
   const links = [
     { href: "/", label: dict.nav.home },
     { href: "/quran", label: dict.nav.quran },
+    { href: "/learn-quran", label: dict.nav.learnQuran },
     { href: "/hadith", label: dict.nav.hadith },
     { href: "/tafseer", label: dict.nav.tafseer },
     { href: "/ai-research", label: dict.nav.aiResearch },

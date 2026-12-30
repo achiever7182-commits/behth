@@ -9,6 +9,7 @@ export const hi: Dictionary = {
   nav: {
     home: "होम",
     quran: "क़ुरआन",
+    learnQuran: "क़ुरआन सीखें",
     hadith: "हदीस",
     tafseer: "तफ़सीर",
     aiResearch: "AI शोध",
