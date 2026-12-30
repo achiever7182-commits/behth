@@ -26,7 +26,6 @@ export default function LearnQuranPage() {
       icon: <Timer className="h-4 w-4 text-gold" aria-hidden="true" />,
       description:
         "305 hours across 10 complete reciters and all 114 Surahs — 799,520 word readings with letter timestamps and Tajweed rules.",
-      href: "https://huggingface.co/datasets/kkamranxyz/tawqit-quran-timings",
     },
     {
       title: "tawqit-letters",
@@ -34,7 +33,6 @@ export default function LearnQuranPage() {
       icon: <Mic className="h-4 w-4 text-gold" aria-hidden="true" />,
       description:
         "Compact 36 MB Conformer-CTC letter model that runs on CPU, tracking recitation breath by breath across 325,000+ letters.",
-      href: "https://huggingface.co/kkamranxyz/tawqit-letters",
     },
     {
       title: "tawqit-edges",
@@ -42,7 +40,6 @@ export default function LearnQuranPage() {
       icon: <Sparkles className="h-4 w-4 text-gold" aria-hidden="true" />,
       description:
         "Marks word start and end boundaries every 10 ms for smooth joins, helping learners hear exact Tajweed transitions.",
-      href: "https://huggingface.co/kkamranxyz/tawqit-edges",
     },
   ];
 
@@ -124,30 +121,18 @@ export default function LearnQuranPage() {
       {/* Open-Source Components & Attribution */}
       <div className="grid gap-4 md:grid-cols-3">
         {highlights.map((item) => (
-          <a
-            key={item.title}
-            href={item.href}
-            target="_blank"
-            rel="noreferrer"
-            className="group block h-full"
-          >
-            <Card className="flex h-full flex-col p-5 transition-colors hover:border-gold/50">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-brand/10 dark:bg-gold/10">
-                  {item.icon}
-                </div>
-                <Badge variant="neutral">{item.badge}</Badge>
+          <Card key={item.title} className="flex h-full flex-col p-5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-brand/10 dark:bg-gold/10">
+                {item.icon}
               </div>
-              <h2 className="mt-4 text-sm font-semibold text-foreground">{item.title}</h2>
-              <p className="mt-1.5 flex-1 text-xs leading-relaxed text-muted-foreground">
-                {item.description}
-              </p>
-              <span className="mt-4 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-brand group-hover:text-gold dark:text-gold">
-                View on Hugging Face
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </span>
-            </Card>
-          </a>
+              <Badge variant="neutral">{item.badge}</Badge>
+            </div>
+            <h2 className="mt-4 text-sm font-semibold text-foreground">{item.title}</h2>
+            <p className="mt-1.5 flex-1 text-xs leading-relaxed text-muted-foreground">
+              {item.description}
+            </p>
+          </Card>
         ))}
       </div>
     </div>
