@@ -64,7 +64,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         if (signInError) {
           setError(signInError.message);
         } else {
-          router.push("/account");
+          router.push("/library");
           router.refresh();
         }
       }
