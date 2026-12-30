@@ -13,6 +13,7 @@ export const ur: Dictionary = {
     tafseer: "تفسیر",
     aiResearch: "اے آئی تحقیق",
     hadithChecker: "حدیث چیکر",
+    videos: "ویڈیوز",
     myLibrary: "میری لائبریری",
     primaryLabel: "مرکزی نیویگیشن",
     openMenu: "مینو کھولیں",

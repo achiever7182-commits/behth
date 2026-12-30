@@ -12,6 +12,7 @@ from app.core.rate_limit import RateLimitMiddleware
 from app.modules.hadith.router import router as hadith_router
 from app.modules.quran.router import router as quran_router
 from app.modules.system.router import router as system_router
+from app.modules.videos.router import router as videos_router
 
 logger = logging.getLogger("islamic_ai.api")
 
@@ -52,7 +53,15 @@ def create_app() -> FastAPI:
         allow_origins=settings.cors_origin_list,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "Accept", "Accept-Language"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "Accept",
+            "Accept-Language",
+            "X-User-Id",
+            "X-User-Email",
+            "X-Admin-Token",
+        ],
     )
     app.add_middleware(
         RateLimitMiddleware,
@@ -63,6 +72,7 @@ def create_app() -> FastAPI:
     app.include_router(system_router)
     app.include_router(quran_router)
     app.include_router(hadith_router)
+    app.include_router(videos_router)
     return app
 
 

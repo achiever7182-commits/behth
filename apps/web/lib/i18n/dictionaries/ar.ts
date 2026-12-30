@@ -13,6 +13,7 @@ export const ar: Dictionary = {
     tafseer: "التفسير",
     aiResearch: "البحث الذكي",
     hadithChecker: "فاحص الحديث",
+    videos: "المرئيات",
     myLibrary: "مكتبتي",
     primaryLabel: "التنقل الرئيسي",
     openMenu: "فتح القائمة",
