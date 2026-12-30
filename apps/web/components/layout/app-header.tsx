@@ -16,23 +16,23 @@ export function AppHeader({ onOpenMobileMenu }: AppHeaderProps) {
   const { dict } = useApp();
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-border/80 bg-background/85 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-      <div className="flex min-w-0 flex-1 items-center gap-3">
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 border-b border-border/80 bg-background/90 px-3.5 backdrop-blur-md sm:gap-3 sm:px-6 lg:px-8">
+      <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
         <button
           type="button"
           onClick={onOpenMobileMenu}
           aria-label={dict.nav.openMenu}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground hover:bg-muted lg:hidden"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground transition-colors hover:border-gold/50 hover:bg-muted lg:hidden"
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
-        <span className="truncate text-sm font-semibold text-foreground lg:hidden">
+        <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-emerald-deep dark:text-foreground lg:hidden">
           {dict.brand.name}
         </span>
         <GlobalSearch variant="header" />
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <LanguageSelector />
         <ThemeToggle />
         <UserMenu />

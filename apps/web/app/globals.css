@@ -4,21 +4,21 @@
 
 @layer base {
   :root {
-    --background: 45 29% 95%; /* Warm ivory #F7F5EF */
-    --foreground: 144 19% 10%; /* Deep ink */
-    --card: 45 33% 98%;
-    --card-foreground: 144 19% 10%;
-    --primary: 162 53% 15%; /* Primary emerald #123B2F */
-    --primary-foreground: 45 29% 95%;
-    --secondary: 150 14% 90%;
-    --secondary-foreground: 162 53% 15%;
-    --muted: 45 18% 90%;
-    --muted-foreground: 140 6% 42%;
-    --accent: 37 43% 60%; /* Antique gold #C5A46D */
-    --accent-foreground: 163 53% 9%;
-    --border: 42 18% 84%;
-    --input: 42 18% 84%;
-    --ring: 162 53% 15%;
+    --background: 47 50% 96%; /* Warm ivory #FAF8F1 */
+    --foreground: 146 9% 15%; /* Elegant charcoal #242B27 */
+    --card: 48 56% 99%; /* Elevated warm paper */
+    --card-foreground: 146 9% 15%;
+    --primary: 160 64% 22%; /* Deep emerald #145A43 */
+    --primary-foreground: 47 50% 96%;
+    --secondary: 120 19% 89%; /* Soft sage #DCE7DC */
+    --secondary-foreground: 165 59% 15%; /* Rich forest green #103D32 */
+    --muted: 44 37% 92%; /* Soft cream #F2EEE3 */
+    --muted-foreground: 150 8% 36%;
+    --accent: 39 41% 52%; /* Muted antique gold #B89552 */
+    --accent-foreground: 165 59% 15%;
+    --border: 43 27% 84%;
+    --input: 43 27% 84%;
+    --ring: 160 64% 22%;
     --radius: 0.75rem;
   }
 
@@ -81,6 +81,7 @@
   direction: rtl;
   unicode-bidi: isolate;
   line-height: 2.1;
+  overflow-wrap: break-word;
 }
 
 /* Subtle Islamic eight-pointed star geometric pattern */
@@ -106,4 +107,60 @@ html.theme-transitioning::view-transition-old(root) {
 
 html.theme-transitioning::view-transition-new(root) {
   z-index: 9999;
+}
+
+/* Lightweight GPU-composited entrance & ambient animations */
+@keyframes fade-up-soft {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in-soft {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes emblem-breathe {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.025);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up-soft 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-in {
+  animation: fade-in-soft 0.7s ease-out both;
+}
+
+.animate-emblem-breathe {
+  animation: emblem-breathe 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

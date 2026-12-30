@@ -96,6 +96,41 @@ export function HadithExplorer() {
     void loadCatalog();
   }, [loadCatalog]);
 
+  // Support deep-linking from Daily Hadith (?collection=bukhari&hadith=876)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const colParam = params.get("collection");
+    const hadithParam = params.get("hadith");
+    if (!hadithParam) return;
+    const num = Number.parseInt(hadithParam, 10);
+    if (Number.isNaN(num) || num < 1) return;
+    const targetCol = colParam || "bukhari";
+    setSelectedCollectionId(targetCol);
+    setSearchNumberInput(String(num));
+    setIsSearchMode(true);
+    setSearching(true);
+    hadithApi
+      .search({
+        collectionId: targetCol,
+        hadithNumber: num,
+        language: selectedLanguage,
+      })
+      .then((res) => {
+        setHadiths(res.results);
+        setPage(1);
+        setTotalPages(1);
+        setTotalHadiths(res.total);
+        setWarnings(res.warnings);
+        setSearchMatchType(res.matchType);
+      })
+      .catch(() => {
+        setIsSearchMode(false);
+      })
+      .finally(() => setSearching(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const currentCollection = useMemo(
     () => collections.find((c) => c.id === selectedCollectionId) ?? null,
     [collections, selectedCollectionId],
