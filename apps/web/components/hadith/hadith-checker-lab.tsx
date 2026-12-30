@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { hadithApi } from "@/lib/api/hadith";
 import { extractSanad } from "@/lib/hadith/sanad";
+import { analyzeAuthenticity } from "@/lib/hadith/authenticity-reasons";
 import { runSanadCheck, type SanadCheckReport } from "@/lib/hadith/sanad-checker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -61,6 +62,17 @@ export function HadithCheckerLab() {
   }, [initialCollection, initialHadithNum]);
 
   const parsedSanad = useMemo(() => extractSanad(arabicInput), [arabicInput]);
+  const analysis = useMemo(
+    () =>
+      report
+        ? analyzeAuthenticity({
+            arabicText: arabicInput,
+            scholarlyGrades: [],
+            sanadReport: report,
+          })
+        : null,
+    [arabicInput, report],
+  );
 
   const handleRunCheck = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -242,6 +254,30 @@ export function HadithCheckerLab() {
                   )}
                 </div>
               </Card>
+
+              {analysis && (
+                <Card
+                  className={`p-5 ${
+                    analysis.severity === "rejected"
+                      ? "border-red-300/60 bg-red-500/5"
+                      : analysis.severity === "weak"
+                        ? "border-amber-300/60 bg-amber-500/5"
+                        : analysis.severity === "authentic"
+                          ? "border-emerald-brand/30 bg-emerald-brand/5 dark:border-gold/30 dark:bg-gold/5"
+                          : "border-border"
+                  }`}
+                >
+                  <h3 className="text-sm font-semibold text-foreground">{analysis.headline}</h3>
+                  <ul className="mt-3 space-y-2.5">
+                    {analysis.reasons.map((r, idx) => (
+                      <li key={`${r.kind}-${idx}`} className="text-xs leading-relaxed">
+                        <span className="font-semibold text-foreground">{r.title}: </span>
+                        <span className="text-muted-foreground">{r.explanation}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              )}
 
               {report.matches.length === 0 ? (
                 <Card className="p-8 text-center text-sm text-muted-foreground">

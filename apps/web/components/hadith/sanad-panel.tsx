@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { HadithItem } from "@islamic-ai/shared-types";
 import { extractSanad } from "@/lib/hadith/sanad";
+import { analyzeAuthenticity } from "@/lib/hadith/authenticity-reasons";
 import { runSanadCheck, type SanadCheckReport } from "@/lib/hadith/sanad-checker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,15 @@ interface SanadPanelProps {
 
 export function SanadPanel({ hadith, report, onReportReady, onClose }: SanadPanelProps) {
   const parsed = useMemo(() => extractSanad(hadith.arabicText), [hadith.arabicText]);
+  const analysis = useMemo(
+    () =>
+      analyzeAuthenticity({
+        arabicText: hadith.arabicText,
+        scholarlyGrades: hadith.scholarlyGrades,
+        sanadReport: report,
+      }),
+    [hadith.arabicText, hadith.scholarlyGrades, report],
+  );
   const [checking, setChecking] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -196,6 +206,29 @@ export function SanadPanel({ hadith, report, onReportReady, onClose }: SanadPane
             )}
           </div>
         )}
+
+        {/* Why Authentic / Weak / Unverified Explanation */}
+        <div
+          className={`rounded-xl border p-3 ${
+            analysis.severity === "rejected"
+              ? "border-red-300/60 bg-red-500/5"
+              : analysis.severity === "weak"
+                ? "border-amber-300/60 bg-amber-500/5"
+                : analysis.severity === "authentic"
+                  ? "border-emerald-brand/25 bg-emerald-brand/5 dark:border-gold/25 dark:bg-gold/5"
+                  : "border-border bg-muted/30"
+          }`}
+        >
+          <p className="text-[11px] font-semibold text-foreground">{analysis.headline}</p>
+          <ul className="mt-2 space-y-2">
+            {analysis.reasons.map((r, idx) => (
+              <li key={`${r.kind}-${idx}`} className="text-[11px] leading-relaxed">
+                <span className="font-semibold text-foreground">{r.title}: </span>
+                <span className="text-muted-foreground">{r.explanation}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
 
         {/* Source Grade Summary */}
         {hadith.scholarlyGrades.length > 0 && (
