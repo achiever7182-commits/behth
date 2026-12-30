@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 45 29% 95%; /* Warm ivory #F7F5EF */
+    --foreground: 144 19% 10%; /* Deep ink */
+    --card: 45 33% 98%;
+    --card-foreground: 144 19% 10%;
+    --primary: 162 53% 15%; /* Primary emerald #123B2F */
+    --primary-foreground: 45 29% 95%;
+    --secondary: 150 14% 90%;
+    --secondary-foreground: 162 53% 15%;
+    --muted: 45 18% 90%;
+    --muted-foreground: 140 6% 42%;
+    --accent: 37 43% 60%; /* Antique gold #C5A46D */
+    --accent-foreground: 163 53% 9%;
+    --border: 42 18% 84%;
+    --input: 42 18% 84%;
+    --ring: 162 53% 15%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 144 19% 8%; /* Dark background #101713 */
+    --foreground: 45 24% 93%;
+    --card: 150 20% 10%;
+    --card-foreground: 45 24% 93%;
+    --primary: 37 43% 60%; /* Antique gold accent in dark mode */
+    --primary-foreground: 163 53% 9%;
+    --secondary: 162 28% 14%;
+    --secondary-foreground: 45 24% 93%;
+    --muted: 156 18% 15%;
+    --muted-foreground: 140 6% 56%; /* Secondary text #89958D */
+    --accent: 37 43% 60%;
+    --accent-foreground: 163 53% 9%;
+    --border: 156 16% 18%;
+    --input: 156 16% 18%;
+    --ring: 37 43% 60%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-gold/25 selection:text-foreground;
+    overflow-x: hidden;
+  }
+}
+
+/* Locale-specific typography rules */
+.font-locale-en {
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+.font-locale-ar {
+  font-family: var(--font-amiri), "Traditional Arabic", serif;
+  line-height: 1.9;
+}
+
+.font-locale-ur {
+  font-family: var(--font-noto-nastaliq-urdu), "Noto Nastaliq Urdu", serif;
+  line-height: 2.15;
+}
+
+.font-locale-hi {
+  font-family: var(--font-noto-sans-devanagari), "Noto Sans Devanagari", sans-serif;
+  line-height: 1.75;
+}
+
+/* Dedicated Quran-compatible Arabic script utility */
+.quran-script {
+  font-family: var(--font-amiri), "Traditional Arabic", serif;
+  direction: rtl;
+  unicode-bidi: isolate;
+  line-height: 2.1;
+}
+
+/* Subtle Islamic eight-pointed star geometric pattern */
+.geometric-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C5A46D' stroke-width='0.6' stroke-opacity='0.22'%3E%3Cpath d='M40 6L49 31L74 40L49 49L40 74L31 49L6 40L31 31Z'/%3E%3Crect x='22' y='22' width='36' height='36'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 80px 80px;
+}
+
+.dark .geometric-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C5A46D' stroke-width='0.6' stroke-opacity='0.14'%3E%3Cpath d='M40 6L49 31L74 40L49 49L40 74L31 49L6 40L31 31Z'/%3E%3Crect x='22' y='22' width='36' height='36'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3C/g%3E%3C/svg%3E");
+}

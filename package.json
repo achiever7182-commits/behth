@@ -1,0 +1,21 @@
+{
+  "name": "islamic-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Multilingual Islamic knowledge and research platform monorepo",
+  "workspaces": [
+    "apps/web",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=apps/web",
+    "build:web": "npm run build --workspace=apps/web",
+    "lint:web": "npm run lint --workspace=apps/web",
+    "typecheck:web": "npm run typecheck --workspace=apps/web",
+    "format": "prettier --write \"apps/web/**/*.{ts,tsx,css,json}\" \"packages/**/*.{ts,tsx,json}\"",
+    "format:check": "prettier --check \"apps/web/**/*.{ts,tsx,css,json}\" \"packages/**/*.{ts,tsx,json}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.5.3"
+  }
+}
