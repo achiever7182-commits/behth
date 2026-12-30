@@ -31,6 +31,7 @@ async def system_status() -> StatusResponse:
         "auth_integration": "foundation",
         **PLANNED_MODULES,
         "quran": "active",
+        "hadith": "active",
     }
     return StatusResponse(
         status="operational",
@@ -60,7 +61,7 @@ async def public_config() -> ConfigResponse:
                 settings.is_supabase_configured and settings.next_public_enable_google_auth
             ),
             quran=True,
-            hadith=False,
+            hadith=True,
             tafseer=False,
             ai_research=False,
             hadith_checker=False,

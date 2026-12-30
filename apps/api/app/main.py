@@ -9,6 +9,7 @@ from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.rate_limit import RateLimitMiddleware
+from app.modules.hadith.router import router as hadith_router
 from app.modules.quran.router import router as quran_router
 from app.modules.system.router import router as system_router
 
@@ -61,6 +62,7 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
     app.include_router(system_router)
     app.include_router(quran_router)
+    app.include_router(hadith_router)
     return app
 
 

@@ -112,3 +112,5 @@ export interface ApiConfigResponse {
   };
   rate_limit_per_minute: number;
 }
+
+export * from "./hadith";
