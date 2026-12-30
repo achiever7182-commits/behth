@@ -1,15 +1,18 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_API_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 
 class Settings(BaseSettings):
     """Centralized application configuration loaded from environment variables."""
 
     model_config = SettingsConfigDict(
-        env_file=(".env", "../../.env"),
+        env_file=(".env", str(_API_ENV_FILE), "../../.env"),
         env_file_encoding="utf-8",
         extra="ignore",
         case_sensitive=False,
@@ -33,6 +36,13 @@ class Settings(BaseSettings):
     supabase_service_role_key: str = ""
     next_public_enable_google_auth: bool = False
 
+    # YouTube Data API v3 & Video Moderation (server-side only)
+    youtube_api_key: str = ""
+    admin_emails: str = ""
+    admin_user_ids: str = ""
+    admin_api_token: str = ""
+    video_moderation_policy: Literal["label_unverified", "approved_only"] = "label_unverified"
+
     supported_languages: list[str] = ["en", "ar", "ur", "hi"]
     default_language: str = "en"
 
@@ -52,6 +62,18 @@ class Settings(BaseSettings):
     @property
     def is_supabase_configured(self) -> bool:
         return bool(self.supabase_url.strip() and self.supabase_anon_key.strip())
+
+    @property
+    def is_youtube_configured(self) -> bool:
+        return bool(self.youtube_api_key.strip())
+
+    @property
+    def admin_email_set(self) -> set[str]:
+        return {e.strip().lower() for e in self.admin_emails.split(",") if e.strip()}
+
+    @property
+    def admin_user_id_set(self) -> set[str]:
+        return {u.strip() for u in self.admin_user_ids.split(",") if u.strip()}
 
 
 @lru_cache

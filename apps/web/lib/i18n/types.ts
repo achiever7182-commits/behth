@@ -12,6 +12,7 @@ export interface Dictionary {
     tafseer: string;
     aiResearch: string;
     hadithChecker: string;
+    videos: string;
     myLibrary: string;
     primaryLabel: string;
     openMenu: string;

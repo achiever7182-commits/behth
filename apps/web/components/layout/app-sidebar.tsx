@@ -10,6 +10,7 @@ import {
   GraduationCap,
   Home,
   Library,
+  PlaySquare,
   ScrollText,
   ShieldCheck,
   Sparkles,
@@ -35,6 +36,7 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
     { href: "/tafseer", label: dict.nav.tafseer, icon: BookMarked },
     { href: "/ai-research", label: dict.nav.aiResearch, icon: Sparkles },
     { href: "/hadith-checker", label: dict.nav.hadithChecker, icon: ShieldCheck },
+    { href: "/videos", label: dict.nav.videos, icon: PlaySquare },
     { href: "/library", label: dict.nav.myLibrary, icon: Library },
   ];
 

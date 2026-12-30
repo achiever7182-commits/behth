@@ -14,6 +14,7 @@ export const en: Dictionary = {
     tafseer: "Tafseer",
     aiResearch: "AI Research",
     hadithChecker: "Hadith Checker",
+    videos: "Videos",
     myLibrary: "My Library",
     primaryLabel: "Primary navigation",
     openMenu: "Open navigation menu",

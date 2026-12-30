@@ -14,6 +14,7 @@ export const hi: Dictionary = {
     tafseer: "तफ़सीर",
     aiResearch: "AI शोध",
     hadithChecker: "हदीस जाँच",
+    videos: "वीडियो",
     myLibrary: "मेरी लाइब्रेरी",
     primaryLabel: "मुख्य नेविगेशन",
     openMenu: "मेनू खोलें",
