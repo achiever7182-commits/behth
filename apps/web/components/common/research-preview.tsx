@@ -4,7 +4,6 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import { useApp } from "@/components/providers/app-providers";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
 export function ResearchPreview() {
@@ -21,8 +20,7 @@ export function ResearchPreview() {
       <div className="geometric-pattern pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
       <div className="relative grid gap-6 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-7">
-          <Badge className="border-gold/40 bg-gold/15 text-gold">{dict.sections.upcomingBadge}</Badge>
-          <h3 className="mt-4 flex items-center gap-2 text-xl font-semibold tracking-tight text-ivory sm:text-2xl">
+          <h3 className="flex items-center gap-2 text-xl font-semibold tracking-tight text-ivory sm:text-2xl">
             <Sparkles className="h-5 w-5 text-gold shrink-0" aria-hidden="true" />
             <span>{dict.sections.researchPreviewTitle}</span>
           </h3>

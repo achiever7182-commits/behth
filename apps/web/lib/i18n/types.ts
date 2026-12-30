@@ -7,6 +7,7 @@ export interface Dictionary {
   nav: {
     home: string;
     quran: string;
+    learnQuran: string;
     hadith: string;
     tafseer: string;
     aiResearch: string;

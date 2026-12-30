@@ -22,7 +22,7 @@ function AiResearchContent() {
           </p>
           {verseId && (
             <p className="mt-1 text-xs text-muted-foreground">
-              Stable Verse Identifier: <code>{verseId}</code> (ready for Phase 04 RAG integration).
+              Stable Verse Identifier: <code>{verseId}</code>.
             </p>
           )}
         </Card>

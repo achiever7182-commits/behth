@@ -2,9 +2,8 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Clock } from "lucide-react";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { useApp } from "@/components/providers/app-providers";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
 interface ModulePlaceholderProps {
@@ -39,10 +38,6 @@ export function ModulePlaceholder({
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-brand text-gold shadow-sm">
               {icon}
             </div>
-            <Badge variant="gold">
-              <Clock className="me-1 h-3 w-3" aria-hidden="true" />
-              {dict.sections.upcomingBadge}
-            </Badge>
           </div>
 
           <h1 className="mt-6 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">

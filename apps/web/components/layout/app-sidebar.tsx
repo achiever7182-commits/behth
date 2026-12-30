@@ -7,6 +7,7 @@ import {
   BookMarked,
   BookOpen,
   Compass,
+  GraduationCap,
   Home,
   Library,
   PlaySquare,
@@ -30,6 +31,7 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
   const navItems = [
     { href: "/", label: dict.nav.home, icon: Home },
     { href: "/quran", label: dict.nav.quran, icon: BookOpen },
+    { href: "/learn-quran", label: dict.nav.learnQuran, icon: GraduationCap },
     { href: "/hadith", label: dict.nav.hadith, icon: ScrollText },
     { href: "/tafseer", label: dict.nav.tafseer, icon: BookMarked },
     { href: "/ai-research", label: dict.nav.aiResearch, icon: Sparkles },
@@ -95,17 +97,6 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
           })}
         </ul>
       </nav>
-
-      <div className="border-t border-border/80 p-4">
-        <div className="rounded-xl border border-gold/25 bg-gold/5 p-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-brand dark:text-gold">
-            {dict.brand.edition}
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            {dict.footer.integrityTitle}
-          </p>
-        </div>
-      </div>
     </div>
   );
 

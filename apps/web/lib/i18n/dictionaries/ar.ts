@@ -9,6 +9,7 @@ export const ar: Dictionary = {
   nav: {
     home: "الرئيسية",
     quran: "القرآن",
+    learnQuran: "تعلم القرآن",
     hadith: "الحديث",
     tafseer: "التفسير",
     aiResearch: "البحث الذكي",

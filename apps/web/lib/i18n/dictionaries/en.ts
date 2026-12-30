@@ -4,11 +4,12 @@ export const en: Dictionary = {
   brand: {
     name: "Islamic AI",
     tagline: "Knowledge Research Platform",
-    edition: "Phase 01 · Foundation",
+    edition: "",
   },
   nav: {
     home: "Home",
     quran: "Quran",
+    learnQuran: "Learn Quran",
     hadith: "Hadith",
     tafseer: "Tafseer",
     aiResearch: "AI Research",
@@ -43,8 +44,7 @@ export const en: Dictionary = {
     secondaryCta: "Start Research",
     searchPlaceholder: "Search verses, hadith references, topics, or tafseer...",
     searchButton: "Search",
-    searchNote:
-      "Corpus indexing begins in Phase 02. No unverified or fabricated religious text is displayed.",
+    searchNote: "Search across verified Quranic text and translations with transparent sourcing.",
     calligraphyCaption: "Foundation Architecture",
   },
   sections: {
@@ -65,7 +65,7 @@ export const en: Dictionary = {
     upcomingBadge: "Phase 02+",
     emptyContinueTitle: "No reading progress yet",
     emptyContinueDescription:
-      "Once the verified Quran corpus is connected in Phase 02, your saved Surah and Ayah position will appear here.",
+      "Your saved Surah and Ayah reading position will appear here as you read.",
     emptyDailyVerseTitle: "Awaiting verified Quran edition",
     emptyDailyVerseDescription:
       "To preserve textual integrity, this space intentionally displays no placeholder or unverified Quranic quotations.",
@@ -195,7 +195,7 @@ export const en: Dictionary = {
     navigation: "Platform",
     integrityTitle: "Source Integrity Notice",
     integrityText:
-      "Phase 01 establishes application architecture only. No unverified Quranic verses, Hadith texts, or fabricated citations are included.",
+      "All primary religious texts are sourced from verified editions with explicit attribution and licensing.",
     rights: "Islamic AI Foundation. Built with reverence for authentic scholarship.",
   },
 };
