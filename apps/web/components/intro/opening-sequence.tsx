@@ -157,7 +157,7 @@ export function OpeningSequence({ forceOpen = false, onComplete }: OpeningSequen
       onScroll={handleScroll}
       role="dialog"
       aria-modal="true"
-      aria-label="Islamic AI Opening Reflection"
+      aria-label="Behth Opening Reflection"
       className={`fixed inset-0 z-[100] h-[100dvh] overflow-y-auto bg-[#071A14] text-[#FAF8F1] transition-opacity duration-500 ${
         exiting ? "opacity-0" : "opacity-100"
       }`}
@@ -181,7 +181,7 @@ export function OpeningSequence({ forceOpen = false, onComplete }: OpeningSequen
           <div className="relative z-20 flex items-center justify-between gap-4">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#B89552]/35 bg-[#0A221A]/80 px-3.5 py-1.5 text-xs font-medium tracking-[0.16em] text-[#D7BA7D] uppercase backdrop-blur-sm">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Islamic AI</span>
+              <span>Behth</span>
             </div>
 
             <div className="flex items-center gap-3">
@@ -304,7 +304,7 @@ export function OpeningSequence({ forceOpen = false, onComplete }: OpeningSequen
                     onClick={dismiss}
                     className="inline-flex h-12 items-center gap-2 rounded-xl bg-[#B89552] px-8 text-sm font-semibold text-[#0B241D] shadow-lg transition-transform hover:scale-[1.02] hover:bg-[#C9A866]"
                   >
-                    <span>Enter Islamic AI</span>
+                    <span>Enter Behth</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>

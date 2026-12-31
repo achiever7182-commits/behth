@@ -2,7 +2,7 @@ import type { Dictionary } from "@/lib/i18n/types";
 
 export const ar: Dictionary = {
   brand: {
-    name: "الذكاء الإسلامي",
+    name: "Behth",
     tagline: "منصة البحث المعرفي الإسلامي",
     edition: "المرحلة ٠١ · الأساس",
   },
@@ -186,6 +186,6 @@ export const ar: Dictionary = {
     integrityTitle: "تنويه أمانة المصادر",
     integrityText:
       "المرحلة ٠١ تؤسس البنية التقنية فقط. لا توجد آيات أو أحاديث غير موثقة أو إحالات مصطنعة.",
-    rights: "مؤسسة الذكاء الإسلامي. بُنيت بعناية لخدمة العلم الشرعي الموثق.",
+    rights: "Behth. بُنيت بعناية لخدمة العلم الشرعي الموثق.",
   },
 };

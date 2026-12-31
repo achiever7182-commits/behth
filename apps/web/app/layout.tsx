@@ -33,8 +33,8 @@ const notoSansDevanagari = Noto_Sans_Devanagari({
 
 export const metadata: Metadata = {
   title: {
-    default: "Islamic AI — Multilingual Islamic Knowledge & Research Platform",
-    template: "%s | Islamic AI",
+    default: "Behth — Multilingual Islamic Knowledge & Research Platform",
+    template: "%s | Behth",
   },
   description:
     "A connected space for exploring the Quran, studying the Sunnah, understanding Tafseer, and researching Islamic knowledge with transparent sources.",

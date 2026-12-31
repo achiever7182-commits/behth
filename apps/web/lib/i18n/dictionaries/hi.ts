@@ -2,7 +2,7 @@ import type { Dictionary } from "@/lib/i18n/types";
 
 export const hi: Dictionary = {
   brand: {
-    name: "इस्लामिक AI",
+    name: "Behth",
     tagline: "ज्ञान एवं शोध मंच",
     edition: "चरण 01 · आधार",
   },
@@ -181,6 +181,6 @@ export const hi: Dictionary = {
     integrityTitle: "स्रोत अखंडता सूचना",
     integrityText:
       "चरण 01 केवल तकनीकी आधार स्थापित करता है। कोई अपुष्ट क़ुरआन आयत या हदीस शामिल नहीं है।",
-    rights: "इस्लामिक AI फ़ाउंडेशन। प्रामाणिक अध्ययन के सम्मान में निर्मित।",
+    rights: "Behth. प्रामाणिक अध्ययन के सम्मान में निर्मित।",
   },
 };

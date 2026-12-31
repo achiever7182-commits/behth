@@ -2,7 +2,7 @@ import type { Dictionary } from "@/lib/i18n/types";
 
 export const ur: Dictionary = {
   brand: {
-    name: "اسلامک اے آئی",
+    name: "Behth",
     tagline: "اسلامی تحقیقی پلیٹ فارم",
     edition: "مرحلہ ۰۱ · بنیاد",
   },
@@ -179,6 +179,6 @@ export const ur: Dictionary = {
     integrityTitle: "تحفظِ ماخذ",
     integrityText:
       "مرحلہ ۰۱ صرف بنیادی ڈھانچہ ہے۔ کوئی غیر مصدقہ آیت یا حدیث شامل نہیں کی گئی۔",
-    rights: "اسلامک اے آئی فاؤنڈیشن۔ مستند علمی تحقیق کے لیے تیار۔",
+    rights: "Behth. مستند علمی تحقیق کے لیے تیار۔",
   },
 };
