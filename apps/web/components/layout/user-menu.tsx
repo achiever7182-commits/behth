@@ -7,7 +7,7 @@ import { useApp } from "@/components/providers/app-providers";
 import { Button } from "@/components/ui/button";
 
 export function UserMenu() {
-  const { user, signOut, dict, authLoading } = useApp();
+  const { user, signOut, dict, authLoading, isDemo, exitDemoMode } = useApp();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -26,6 +26,28 @@ export function UserMenu() {
   }
 
   if (!user) {
+    if (isDemo) {
+      return (
+        <div className="flex items-center gap-1.5">
+          <Link
+            href="/login"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-gold/45 bg-gold/10 px-3 text-xs font-medium text-emerald-deep transition-colors hover:bg-gold/20 dark:text-gold"
+          >
+            <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Demo · {dict.header.signIn}</span>
+          </Link>
+          <button
+            type="button"
+            onClick={exitDemoMode}
+            title="Exit Demo Mode"
+            className="inline-flex h-9 items-center rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground"
+          >
+            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      );
+    }
+
     return (
       <Link
         href="/login"

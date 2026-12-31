@@ -45,13 +45,12 @@
   }
 
   html {
-    scroll-behavior: smooth;
-    overflow-x: hidden;
+    height: auto;
   }
 
   body {
     @apply bg-background text-foreground antialiased selection:bg-gold/25 selection:text-foreground;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 }
 

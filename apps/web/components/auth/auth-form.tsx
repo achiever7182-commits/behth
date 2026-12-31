@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, CheckCircle2, Info, LogIn } from "lucide-react";
+import { AlertCircle, ArrowLeft, CheckCircle2, Compass, Info, LogIn } from "lucide-react";
 import { useApp } from "@/components/providers/app-providers";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -14,15 +14,20 @@ interface AuthFormProps {
 }
 
 export function AuthForm({ mode }: AuthFormProps) {
-  const { dict, locale, supabaseReady } = useApp();
+  const { dict, locale, supabaseReady, enterDemoMode } = useApp();
   const router = useRouter();
 
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [forgotMode, setForgotMode] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const googleEnabled = process.env.NEXT_PUBLIC_ENABLE_GOOGLE_AUTH === "true" && supabaseReady;
 
@@ -39,7 +44,16 @@ export function AuthForm({ mode }: AuthFormProps) {
 
     setLoading(true);
     try {
-      if (mode === "signup") {
+      if (forgotMode) {
+        const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/account`,
+        });
+        if (resetError) {
+          setError(resetError.message);
+        } else {
+          setSuccess("Password recovery link sent. Please check your email inbox.");
+        }
+      } else if (mode === "signup") {
         const { error: signUpError } = await supabase.auth.signUp({
           email,
           password,
@@ -63,7 +77,10 @@ export function AuthForm({ mode }: AuthFormProps) {
         if (signInError) {
           setError(signInError.message);
         } else {
-          router.push("/library");
+          const params = new URLSearchParams(window.location.search);
+          const nextPath = params.get("next");
+          const safeNext = nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/";
+          router.push(safeNext);
           router.refresh();
         }
       }
@@ -94,6 +111,15 @@ export function AuthForm({ mode }: AuthFormProps) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleDemoAccess = () => {
+    enterDemoMode();
+    const params = new URLSearchParams(window.location.search);
+    const nextPath = params.get("next");
+    const safeNext = nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/";
+    router.push(safeNext);
+    router.refresh();
   };
 
   const isLogin = mode === "login";
@@ -218,33 +244,66 @@ export function AuthForm({ mode }: AuthFormProps) {
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label htmlFor="password" className="block text-xs font-medium text-foreground">
-              {dict.auth.passwordLabel}
-            </label>
-            <Input
-              id="password"
-              name="password"
-              type="password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={dict.auth.passwordPlaceholder}
-              autoComplete={isLogin ? "current-password" : "new-password"}
-            />
-          </div>
+          {!forgotMode && (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label htmlFor="password" className="block text-xs font-medium text-foreground">
+                  {dict.auth.passwordLabel}
+                </label>
+                {isLogin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForgotMode(true);
+                      setError(null);
+                      setSuccess(null);
+                    }}
+                    className="text-xs font-medium text-emerald-brand hover:underline dark:text-gold"
+                  >
+                    Forgot password?
+                  </button>
+                )}
+              </div>
+              <Input
+                id="password"
+                name="password"
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={dict.auth.passwordPlaceholder}
+                autoComplete={isLogin ? "current-password" : "new-password"}
+              />
+            </div>
+          )}
 
           <Button type="submit" disabled={loading || !supabaseReady} className="w-full">
             {loading
               ? dict.auth.loadingButton
-              : isLogin
-                ? dict.auth.loginButton
-                : dict.auth.signupButton}
+              : forgotMode
+                ? "Send Recovery Link"
+                : isLogin
+                  ? dict.auth.loginButton
+                  : dict.auth.signupButton}
           </Button>
+
+          {forgotMode && (
+            <button
+              type="button"
+              onClick={() => {
+                setForgotMode(false);
+                setError(null);
+                setSuccess(null);
+              }}
+              className="block w-full text-center text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              Back to Sign In
+            </button>
+          )}
         </form>
 
-        <div className="mt-4">
+        <div className="mt-4 space-y-3">
           <Button
             type="button"
             variant="outline"
@@ -255,21 +314,50 @@ export function AuthForm({ mode }: AuthFormProps) {
             {dict.auth.googleButton}
           </Button>
           {!googleEnabled && (
-            <p className="mt-2 text-center text-[11px] text-muted-foreground">
+            <p className="text-center text-[11px] text-muted-foreground">
               {dict.auth.googleUnavailable}
             </p>
           )}
+
+          {/* 1-Click Demo Access */}
+          <div className="relative py-2">
+            <div className="absolute inset-0 flex items-center" aria-hidden="true">
+              <span className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-[11px] uppercase tracking-wider">
+              <span className="bg-card px-2.5 text-muted-foreground">Or explore immediately</span>
+            </div>
+          </div>
+
+          <Button
+            type="button"
+            variant="gold"
+            onClick={handleDemoAccess}
+            className="w-full"
+          >
+            <Compass className="h-4 w-4" aria-hidden="true" />
+            <span>1-Click Demo (Open Without Sign In)</span>
+          </Button>
         </div>
 
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          {isLogin ? dict.auth.noAccount : dict.auth.haveAccount}{" "}
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
           <Link
-            href={isLogin ? "/signup" : "/login"}
-            className="font-semibold text-emerald-brand hover:underline dark:text-gold"
+            href="/intro"
+            className="inline-flex items-center gap-1 hover:text-foreground"
           >
-            {isLogin ? dict.auth.goToSignup : dict.auth.goToLogin}
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Replay Intro</span>
           </Link>
-        </p>
+          <p>
+            {isLogin ? dict.auth.noAccount : dict.auth.haveAccount}{" "}
+            <Link
+              href={isLogin ? "/signup" : "/login"}
+              className="font-semibold text-emerald-brand hover:underline dark:text-gold"
+            >
+              {isLogin ? dict.auth.goToSignup : dict.auth.goToLogin}
+            </Link>
+          </p>
+        </div>
         </div>
       </div>
     </div>

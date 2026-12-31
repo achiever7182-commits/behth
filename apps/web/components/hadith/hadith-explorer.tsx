@@ -422,39 +422,43 @@ export function HadithExplorer() {
 
           <div className="md:col-span-3">
             <label className="mb-1 block text-xs font-medium text-muted-foreground">
-              Search Text or Ref (e.g. 1:1)
+              Search Text or Ref
             </label>
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search Arabic/translation text..."
+              placeholder="Search text or 1:1..."
             />
           </div>
 
-          <div className="md:col-span-1">
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">
-              Book #
-            </label>
-            <Input
-              type="number"
-              min={0}
-              value={searchBookInput}
-              onChange={(e) => setSearchBookInput(e.target.value)}
-              placeholder="Book"
-            />
-          </div>
+          <div className="grid grid-cols-2 gap-2 md:col-span-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                Book #
+              </label>
+              <Input
+                type="number"
+                min={0}
+                value={searchBookInput}
+                onChange={(e) => setSearchBookInput(e.target.value)}
+                placeholder="Book"
+                className="px-2.5"
+              />
+            </div>
 
-          <div className="md:col-span-1">
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">
-              Hadith #
-            </label>
-            <Input
-              type="number"
-              min={1}
-              value={searchNumberInput}
-              onChange={(e) => setSearchNumberInput(e.target.value)}
-              placeholder="#"
-            />
+            <div>
+              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                Hadith #
+              </label>
+              <Input
+                type="number"
+                min={1}
+                value={searchNumberInput}
+                onChange={(e) => setSearchNumberInput(e.target.value)}
+                placeholder="#"
+                className="px-2.5"
+              />
+            </div>
           </div>
 
           <div className="flex items-end gap-2 md:col-span-2">

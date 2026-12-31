@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -19,7 +19,6 @@ import { useApp } from "@/components/providers/app-providers";
 import { GlobalSearch } from "@/components/layout/global-search";
 import { SectionHeading } from "@/components/common/section-heading";
 import { DailyHadithCard } from "@/components/home/daily-hadith-card";
-import { OpeningSequence } from "@/components/intro/opening-sequence";
 import { Card } from "@/components/ui/card";
 import { formatLocalizedDate } from "@/lib/utils";
 
@@ -30,7 +29,6 @@ interface HomeViewProps {
 
 export function HomeView({ apiConnected, apiVersion }: HomeViewProps) {
   const { dict, locale } = useApp();
-  const [replayIntro, setReplayIntro] = useState(false);
 
   const pillars = [
     {
@@ -106,13 +104,7 @@ export function HomeView({ apiConnected, apiVersion }: HomeViewProps) {
   const today = formatLocalizedDate(new Date(), locale);
 
   return (
-    <>
-      <OpeningSequence
-        forceOpen={replayIntro}
-        onComplete={() => setReplayIntro(false)}
-      />
-
-      <div className="space-y-14">
+    <div className="space-y-14">
         {/* Image-Led Hero Section */}
         <section className="animate-fade-up relative overflow-hidden rounded-3xl border border-gold/30 bg-[#0C2B22] shadow-editorial dark:border-border dark:shadow-editorial-dark">
           {/* Architectural Background Image */}
@@ -152,14 +144,13 @@ export function HomeView({ apiConnected, apiVersion }: HomeViewProps) {
                     ? `${dict.sections.apiStatusConnected}${apiVersion ? ` · v${apiVersion}` : ""}`
                     : dict.sections.apiStatusOffline}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setReplayIntro(true)}
+                <Link
+                  href="/intro"
                   className="inline-flex items-center gap-1 rounded-full border border-[#FAF8F1]/25 bg-[#0A231B]/60 px-2.5 py-1 text-[11px] font-medium text-[#FAF8F1]/85 backdrop-blur-sm transition-colors hover:border-[#D7BA7D]/60 hover:text-[#FAF8F1]"
                 >
                   <RotateCcw className="h-3 w-3" aria-hidden="true" />
                   <span>Replay Intro</span>
-                </button>
+                </Link>
               </div>
 
               <h1 className="mt-5 text-3xl font-semibold tracking-tight text-[#FAF8F1] drop-shadow-sm sm:text-5xl sm:leading-[1.12]">
@@ -208,6 +199,41 @@ export function HomeView({ apiConnected, apiVersion }: HomeViewProps) {
                 <p className="mt-1.5 text-sm font-medium text-[#FAF8F1]">{today}</p>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* Prominent Quranic Ayah — Plain Emerald Surface (No Photos/Overlays) */}
+        <section className="rounded-3xl border border-[#B89552]/40 bg-[#103D32] px-6 py-8 text-center text-[#FAF8F1] shadow-editorial sm:px-12 sm:py-10 dark:border-[#B89552]/35 dark:bg-[#0D3229] dark:shadow-editorial-dark">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#D7BA7D]">
+            Quranic Reflection
+          </p>
+          <p
+            dir="rtl"
+            lang="ar"
+            className="quran-script mt-4 text-2xl font-normal leading-[2.2] text-[#FAF8F1] drop-shadow-sm sm:text-4xl"
+          >
+            ذَٰلِكَ الْكِتَابُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ
+          </p>
+          <div className="mx-auto my-5 flex items-center justify-center gap-3" aria-hidden="true">
+            <span className="h-px w-10 bg-[#D7BA7D]/45" />
+            <span className="h-1.5 w-1.5 rotate-45 bg-[#D7BA7D]" />
+            <span className="h-px w-10 bg-[#D7BA7D]/45" />
+          </div>
+          <p className="mx-auto max-w-2xl text-base leading-relaxed text-[#FAF8F1]/95 sm:text-lg">
+            &ldquo;This is the Book about which there is no doubt, a guidance for those conscious of
+            Allah.&rdquo;
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs">
+            <span className="font-semibold uppercase tracking-[0.18em] text-[#D7BA7D]">
+              Surah Al-Baqarah (2:2)
+            </span>
+            <Link
+              href="/quran"
+              className="inline-flex items-center gap-1 font-medium text-[#FAF8F1]/90 underline-offset-4 hover:text-[#D7BA7D] hover:underline"
+            >
+              <span>Read in Quran Explorer</span>
+              <ArrowRight className="h-3.5 w-3.5 rtl:scale-x-[-1]" aria-hidden="true" />
+            </Link>
           </div>
         </section>
 
@@ -323,7 +349,6 @@ export function HomeView({ apiConnected, apiVersion }: HomeViewProps) {
             })}
           </div>
         </section>
-      </div>
-    </>
+    </div>
   );
 }

@@ -19,6 +19,9 @@ interface AppContextValue {
   user: User | null;
   authLoading: boolean;
   supabaseReady: boolean;
+  isDemo: boolean;
+  enterDemoMode: () => void;
+  exitDemoMode: () => void;
   signOut: () => Promise<void>;
 }
 
@@ -38,10 +41,11 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState<boolean>(true);
+  const [isDemo, setIsDemo] = useState<boolean>(false);
 
   const supabaseReady = isSupabaseConfigured();
 
-  // Initialize from localStorage
+  // Initialize from localStorage & cookies
   useEffect(() => {
     const storedLocale = window.localStorage.getItem(LOCALE_STORAGE_KEY);
     if (isSupportedLocale(storedLocale)) {
@@ -52,6 +56,8 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     if (storedTheme === "light" || storedTheme === "dark" || storedTheme === "system") {
       setThemeState(storedTheme);
     }
+
+    setIsDemo(document.cookie.split("; ").includes("islamic_ai_demo=1"));
   }, []);
 
   // Apply document direction, lang, and font class
@@ -169,11 +175,28 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     [user],
   );
 
+  const enterDemoMode = useCallback(() => {
+    document.cookie = "islamic_ai_demo=1; path=/; SameSite=Lax";
+    document.cookie = "islamic_ai_intro_seen=1; path=/; SameSite=Lax";
+    setIsDemo(true);
+  }, []);
+
+  const exitDemoMode = useCallback(() => {
+    document.cookie = "islamic_ai_demo=; path=/; max-age=0; SameSite=Lax";
+    setIsDemo(false);
+    window.location.href = "/login";
+  }, []);
+
   const signOut = useCallback(async () => {
+    document.cookie = "islamic_ai_demo=; path=/; max-age=0; SameSite=Lax";
+    document.cookie = "islamic_ai_intro_seen=; path=/; max-age=0; SameSite=Lax";
+    setIsDemo(false);
     const supabase = createSupabaseBrowserClient();
-    if (!supabase) return;
-    await supabase.auth.signOut();
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
     setUser(null);
+    window.location.href = "/login";
   }, []);
 
   const value = useMemo<AppContextValue>(() => {
@@ -190,9 +213,25 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       user,
       authLoading,
       supabaseReady,
+      isDemo,
+      enterDemoMode,
+      exitDemoMode,
       signOut,
     };
-  }, [locale, setLocale, theme, resolvedTheme, setTheme, user, authLoading, supabaseReady, signOut]);
+  }, [
+    locale,
+    setLocale,
+    theme,
+    resolvedTheme,
+    setTheme,
+    user,
+    authLoading,
+    supabaseReady,
+    isDemo,
+    enterDemoMode,
+    exitDemoMode,
+    signOut,
+  ]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
