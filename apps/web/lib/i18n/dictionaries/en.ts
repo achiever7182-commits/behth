@@ -2,7 +2,7 @@ import type { Dictionary } from "@/lib/i18n/types";
 
 export const en: Dictionary = {
   brand: {
-    name: "Islamic AI",
+    name: "Behth",
     tagline: "Knowledge Research Platform",
     edition: "",
   },
@@ -156,7 +156,7 @@ export const en: Dictionary = {
     },
   },
   auth: {
-    loginTitle: "Sign in to Islamic AI",
+    loginTitle: "Sign in to Behth",
     loginSubtitle: "Access your protected library, reading progress, and language preferences.",
     signupTitle: "Create a researcher account",
     signupSubtitle: "Sync bookmarks, typography, and reading preferences securely across devices.",
@@ -169,7 +169,7 @@ export const en: Dictionary = {
     loginButton: "Sign in",
     signupButton: "Create account",
     loadingButton: "Please wait...",
-    noAccount: "New to Islamic AI?",
+    noAccount: "New to Behth?",
     haveAccount: "Already have an account?",
     goToSignup: "Create an account",
     goToLogin: "Sign in",
@@ -196,6 +196,6 @@ export const en: Dictionary = {
     integrityTitle: "Source Integrity Notice",
     integrityText:
       "All primary religious texts are sourced from verified editions with explicit attribution and licensing.",
-    rights: "Islamic AI Foundation. Built with reverence for authentic scholarship.",
+    rights: "Behth. Built with reverence for authentic scholarship.",
   },
 };

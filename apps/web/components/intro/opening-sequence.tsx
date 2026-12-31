@@ -146,7 +146,7 @@ export function OpeningSequence() {
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4 sm:px-10">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#B89552]/40 bg-[#0A221A]/85 px-3.5 py-1.5 text-xs font-medium uppercase tracking-[0.18em] text-[#D7BA7D]">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Islamic AI</span>
+            <span>Behth</span>
           </div>
 
           <div className="flex items-center gap-3">
@@ -272,7 +272,7 @@ export function OpeningSequence() {
                 onClick={finishIntro}
                 className="inline-flex h-12 items-center gap-2 rounded-xl bg-[#B89552] px-8 text-sm font-semibold text-[#0B241D] shadow-lg transition-transform hover:scale-[1.02] hover:bg-[#C9A866]"
               >
-                <span>Continue to Islamic AI</span>
+                <span>Continue to Behth</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>

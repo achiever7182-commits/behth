@@ -319,7 +319,7 @@ export function QuranExplorer() {
 
   const handleShare = async (verse: VerseItem) => {
     const trText = verse.translations[0]?.translated_text ?? "";
-    const shareText = `${verse.arabic_text}\n\n${trText}\n— Quran ${verse.verse_key} (BAYYINAH)`;
+    const shareText = `${verse.arabic_text}\n\n${trText}\n— Quran ${verse.verse_key} (Behth)`;
     if (navigator.share) {
       await navigator.share({ title: `Quran ${verse.verse_key}`, text: shareText }).catch(() => {});
     } else {
