@@ -2,7 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 
 const ALQURAN_BASE = "https://api.alquran.cloud/v1";
 const TAFSIR_BASE = "https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir";
-const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.1-flash-lite", "gemini-flash-latest"];
+const GEMINI_MODELS = [
+  "gemini-flash-lite-latest",
+  "gemini-3.1-flash-lite",
+  "gemini-3-flash-preview",
+];
 
 export interface ResearchVerseSource {
   verseKey: string;
@@ -178,6 +182,7 @@ async function synthesizeWithGemini(
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(9000),
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: {
