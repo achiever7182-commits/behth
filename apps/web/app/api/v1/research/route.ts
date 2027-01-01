@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 const ALQURAN_BASE = "https://api.alquran.cloud/v1";
 const TAFSIR_BASE = "https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir";
+const GEMINI_MODEL = "gemini-2.5-flash";
 
 export interface ResearchVerseSource {
   verseKey: string;
@@ -27,7 +28,7 @@ export interface ResearchResponse {
   verses: ResearchVerseSource[];
   tafseer: ResearchTafseerExcerpt | null;
   summary: string;
-  mode: "source_retrieval";
+  mode: "gemini_grounded" | "source_retrieval";
   generatedAt: string;
 }
 
@@ -139,6 +140,63 @@ async function fetchTafseerExcerpt(
   }
 }
 
+async function synthesizeWithGemini(
+  query: string,
+  verses: ResearchVerseSource[],
+  tafseer: ResearchTafseerExcerpt | null,
+): Promise<string | null> {
+  const apiKey = (process.env.GEMINI_API_KEY ?? "").trim();
+  if (!apiKey) return null;
+
+  const sourcesBlock = verses
+    .map((v) => `- Quran ${v.verseKey} (${v.surahName}): "${v.englishText}" [${v.translatorName}]`)
+    .join("\n");
+  const tafseerBlock = tafseer
+    ? `\nTafsir Ibn Kathir (${tafseer.verseKey}): ${tafseer.excerpt}`
+    : "";
+
+  const prompt = [
+    "You are Behth, a calm, respectful, academically grounded Islamic research assistant.",
+    "STRICT RULES:",
+    "1. Answer ONLY using the verified Quranic translations and Tafsir excerpt provided below.",
+    "2. Cite exact verse numbers (e.g., Quran 2:255) for every claim.",
+    "3. NEVER invent, quote, or paraphrase any verse or hadith not present in the sources below.",
+    "4. Keep the response concise (3-5 sentences), clear, and free of sectarian bias.",
+    "5. Do not issue personal fatwas; note scholarly consultation where appropriate.",
+    "",
+    `User question: ${query}`,
+    "",
+    "Verified sources:",
+    sourcesBlock || "(No matching verses retrieved.)",
+    tafseerBlock,
+  ].join("\n");
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.2,
+            maxOutputTokens: 320,
+          },
+        }),
+      },
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    return text || null;
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(request: NextRequest) {
   let body: { query?: string; verseKey?: string } = {};
   try {
@@ -161,13 +219,11 @@ export async function POST(request: NextRequest) {
   const searchTerm = body.verseKey?.trim() || extractSearchTerm(rawQuery);
   const verses: ResearchVerseSource[] = [];
 
-  // 1. Direct verse reference lookup (e.g. 2:255)
   const refMatch = searchTerm.match(/^(\d{1,3}):(\d{1,3})$/);
   if (refMatch) {
     const single = await fetchVerseWithArabic(`${refMatch[1]}:${refMatch[2]}`);
     if (single) verses.push(single);
   } else {
-    // 2. Keyword search in English Sahih International, then hydrate Arabic Uthmani for top hits
     try {
       const searchRes = await fetch(
         `${ALQURAN_BASE}/search/${encodeURIComponent(searchTerm)}/all/en.sahih`,
@@ -196,13 +252,15 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  // 3. Classical Tafseer excerpt for top retrieved verse
   let tafseer: ResearchTafseerExcerpt | null = null;
   if (verses[0]) {
     tafseer = await fetchTafseerExcerpt(verses[0].surahNumber, verses[0].ayahNumber);
   }
 
-  const summary =
+  const geminiSummary =
+    verses.length > 0 ? await synthesizeWithGemini(rawQuery, verses, tafseer) : null;
+
+  const fallbackSummary =
     verses.length > 0
       ? `Retrieved ${verses.length} verified Quranic citation${verses.length === 1 ? "" : "s"} matching "${searchTerm}" (verbatim Tanzil Uthmani text + Saheeh International translation)${
           tafseer ? `, along with an excerpt from ${tafseer.workName} on Quran ${tafseer.verseKey}` : ""
@@ -214,8 +272,8 @@ export async function POST(request: NextRequest) {
     searchTerm,
     verses,
     tafseer,
-    summary,
-    mode: "source_retrieval",
+    summary: geminiSummary ?? fallbackSummary,
+    mode: geminiSummary ? "gemini_grounded" : "source_retrieval",
     generatedAt: new Date().toISOString(),
   };
 

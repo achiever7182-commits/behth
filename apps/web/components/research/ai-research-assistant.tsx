@@ -11,6 +11,7 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  Volume2,
 } from "lucide-react";
 import type { ResearchResponse } from "@/app/api/v1/research/route";
 import { Badge } from "@/components/ui/badge";
@@ -36,6 +37,42 @@ export function AiResearchAssistant() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<ResearchResponse[]>([]);
+  const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
+  const [audioEl, setAudioEl] = useState<HTMLAudioElement | null>(null);
+
+  const handleListen = async (text: string, idx: number) => {
+    if (audioEl) {
+      audioEl.pause();
+      setAudioEl(null);
+      if (speakingIdx === idx) {
+        setSpeakingIdx(null);
+        return;
+      }
+    }
+    setSpeakingIdx(idx);
+    try {
+      const res = await fetch("/api/v1/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      if (!res.ok) {
+        setSpeakingIdx(null);
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audio.onended = () => {
+        setSpeakingIdx(null);
+        URL.revokeObjectURL(url);
+      };
+      setAudioEl(audio);
+      await audio.play();
+    } catch {
+      setSpeakingIdx(null);
+    }
+  };
 
   const runResearch = useCallback(async (rawQuery: string, verseKey?: string) => {
     const q = (verseKey || rawQuery).trim();
@@ -184,7 +221,22 @@ export function AiResearchAssistant() {
                   <h2 className="text-base font-semibold text-foreground">
                     &ldquo;{res.query}&rdquo;
                   </h2>
-                  <Badge variant="success">Verified Primary Sources</Badge>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleListen(res.summary, idx)}
+                      className="inline-flex h-7 items-center gap-1 rounded-full border border-border bg-background px-2.5 text-[11px] font-medium text-foreground hover:border-gold/50"
+                      title="Listen to summary (ElevenLabs)"
+                    >
+                      <Volume2 className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+                      <span>{speakingIdx === idx ? "Stop" : "Listen"}</span>
+                    </button>
+                    <Badge variant="success">
+                      {res.mode === "gemini_grounded"
+                        ? "Gemini · Verified Sources"
+                        : "Verified Primary Sources"}
+                    </Badge>
+                  </div>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{res.summary}</p>
               </div>
